@@ -1,0 +1,200 @@
+{
+  "name": "task-tab-workspaces",
+  "displayName": "Task-Based Tab Workspaces",
+  "description": "Save and restore specific sets of open tabs and editor layouts to switch seamlessly between different tasks.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "publisher": "ActiveClientMods",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ActiveClientMods/task-tab-workspaces.git"
+  },
+  "engines": {
+    "vscode": "^1.125.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "tabs",
+    "workspace",
+    "layout",
+    "session",
+    "productivity"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "taskTabWorkspaces",
+          "title": "Tab Workspaces",
+          "icon": "media/sidebar.svg"
+        }
+      ]
+    },
+    "views": {
+      "taskTabWorkspaces": [
+        {
+          "id": "taskTabWorkspaces.list",
+          "name": "Saved Workspaces",
+          "icon": "media/sidebar.svg",
+          "contextualTitle": "Tab Workspaces"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "taskTabWorkspaces.list",
+        "contents": "No tab workspaces saved yet.\nArrange your editor tabs the way you like, then save them as a reusable workspace.\n[Save Current Tabs](command:task-tab-workspaces.saveWorkspace)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "task-tab-workspaces.saveWorkspace",
+        "title": "Save Current Tabs as New Workspace",
+        "category": "Tab Workspaces",
+        "icon": "$(save)"
+      },
+      {
+        "command": "task-tab-workspaces.restoreWorkspace",
+        "title": "Restore Workspace",
+        "category": "Tab Workspaces",
+        "icon": "$(history)"
+      },
+      {
+        "command": "task-tab-workspaces.deleteWorkspace",
+        "title": "Delete Workspace",
+        "category": "Tab Workspaces",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "task-tab-workspaces.renameWorkspace",
+        "title": "Rename Workspace",
+        "category": "Tab Workspaces",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "task-tab-workspaces.updateWorkspace",
+        "title": "Update Workspace with Current Tabs",
+        "category": "Tab Workspaces",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "task-tab-workspaces.refresh",
+        "title": "Refresh",
+        "category": "Tab Workspaces",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "task-tab-workspaces.saveWorkspace",
+          "when": "view == taskTabWorkspaces.list",
+          "group": "navigation@1"
+        },
+        {
+          "command": "task-tab-workspaces.refresh",
+          "when": "view == taskTabWorkspaces.list",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "task-tab-workspaces.restoreWorkspace",
+          "when": "view == taskTabWorkspaces.list && viewItem == tabWorkspace",
+          "group": "inline@1"
+        },
+        {
+          "command": "task-tab-workspaces.updateWorkspace",
+          "when": "view == taskTabWorkspaces.list && viewItem == tabWorkspace",
+          "group": "inline@2"
+        },
+        {
+          "command": "task-tab-workspaces.deleteWorkspace",
+          "when": "view == taskTabWorkspaces.list && viewItem == tabWorkspace",
+          "group": "inline@3"
+        },
+        {
+          "command": "task-tab-workspaces.restoreWorkspace",
+          "when": "view == taskTabWorkspaces.list && viewItem == tabWorkspace",
+          "group": "1_actions@1"
+        },
+        {
+          "command": "task-tab-workspaces.updateWorkspace",
+          "when": "view == taskTabWorkspaces.list && viewItem == tabWorkspace",
+          "group": "1_actions@2"
+        },
+        {
+          "command": "task-tab-workspaces.renameWorkspace",
+          "when": "view == taskTabWorkspaces.list && viewItem == tabWorkspace",
+          "group": "1_actions@3"
+        },
+        {
+          "command": "task-tab-workspaces.deleteWorkspace",
+          "when": "view == taskTabWorkspaces.list && viewItem == tabWorkspace",
+          "group": "2_danger@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "task-tab-workspaces.restoreWorkspace",
+          "when": "false"
+        },
+        {
+          "command": "task-tab-workspaces.deleteWorkspace",
+          "when": "false"
+        },
+        {
+          "command": "task-tab-workspaces.renameWorkspace",
+          "when": "false"
+        },
+        {
+          "command": "task-tab-workspaces.updateWorkspace",
+          "when": "false"
+        },
+        {
+          "command": "task-tab-workspaces.refresh",
+          "when": "false"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "bun run package",
+    "compile": "bun run check-types && bun run lint && node esbuild.js",
+    "watch": "bunx npm-run-all -p watch:*",
+    "watch:esbuild": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+    "package": "bun run check-types && bun run lint && node esbuild.js --production",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "bun run compile-tests && bun run compile && bun run lint",
+    "check-types": "tsc --noEmit",
+    "lint": "oxlint",
+    "test": "vscode-test",
+    "vsce:package": "bunx @vscode/vsce package --no-dependencies",
+    "vsce:publish": "bunx @vscode/vsce publish --no-dependencies",
+    "vsce:login": "bunx @vscode/vsce login",
+    "vsce:verify": "bunx @vscode/vsce verify-pat",
+    "ovsx:publish": "bunx ovsx publish --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "24.x",
+    "@types/vscode": "^1.125.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.0.0",
+    "esbuild": "^0.28.1",
+    "npm-run-all": "^4.1.5",
+    "oxlint": "^1.9.0",
+    "typescript": "7.0.2"
+  },
+  "overrides": {
+    "diff": "^8.0.4",
+    "serialize-javascript": "^7.0.6"
+  }
+}
